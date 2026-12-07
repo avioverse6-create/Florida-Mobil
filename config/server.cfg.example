@@ -1,0 +1,21 @@
+# Florida Mobil - SA-MP 0.3.7 example configuration
+# Copy to server.cfg and replace the RCON password before starting.
+
+echo Executing Florida Mobil server config...
+lanmode 0
+rcon_password CHANGE_THIS_TO_A_LONG_RANDOM_PASSWORD
+maxplayers 50
+port 7777
+hostname Florida Mobil | Freeroam
+gamemode0 florida 1
+filterscripts
+plugins
+announce 0
+query 1
+weburl github.com/avioverse6-create/Florida-Mobil
+maxnpc 0
+onfoot_rate 40
+incar_rate 40
+weapon_rate 40
+stream_distance 300.0
+stream_rate 1000
