@@ -51,7 +51,7 @@ jobs:
           root = Path("build.gradle")
           gradle = root.read_text()
           gradle, removed = re.subn(
-              r"^\s*maven\s*\{\s*url\s*['\"]https://mint\\.splunk\\.com/gradle/['\"]\s*\}\s*\n",
+              r"^\s*maven\s*\{\s*url\s*['\"]https://mint\.splunk\.com/gradle/['\"]\s*\}\s*\n",
               "",
               gradle,
               flags=re.MULTILINE,
