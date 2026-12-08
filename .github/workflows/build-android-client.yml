@@ -2,6 +2,9 @@ name: Build Android SA-MP client test APK
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-android-client.yml'
 
 permissions:
   contents: read
