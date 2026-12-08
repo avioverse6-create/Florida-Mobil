@@ -38,6 +38,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
+
           p = Path("app/build.gradle")
           s = p.read_text()
           s, n = re.subn(r"(?s)    signingConfigs \{.*?\n    \}\n", "", s, count=1)
@@ -46,19 +47,14 @@ jobs:
           s = s.replace("            signingConfig signingConfigs.release\n", "")
           p.write_text(s)
 
-          # This retired Splunk Maven endpoint fails DNS resolution in CI.
-          # PRDownloader is available through JitPack, already configured above it.
+          # Remove the retired Splunk Maven endpoint by its unique hostname.
           root = Path("build.gradle")
-          gradle = root.read_text()
-          gradle, removed = re.subn(
-              r"^\s*maven\s*\{\s*url\s*['\"]https://mint\.splunk\.com/gradle/['\"]\s*\}\s*\n",
-              "",
-              gradle,
-              flags=re.MULTILINE,
-          )
-          if removed != 1:
-              raise SystemExit("Could not safely remove the obsolete Splunk Maven repository.")
-          root.write_text(gradle)
+          lines = root.read_text().splitlines(keepends=True)
+          matches = [i for i, line in enumerate(lines) if "mint.splunk.com" in line]
+          if len(matches) != 1:
+              raise SystemExit(f"Expected one obsolete Splunk repository line, found {len(matches)}.")
+          del lines[matches[0]]
+          root.write_text("".join(lines))
           PY
 
       - name: Build debug APK (upstream test only)
