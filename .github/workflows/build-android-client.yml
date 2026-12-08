@@ -32,7 +32,7 @@ jobs:
         run: |
           git clone --depth 1 --branch GTA-2.10 https://github.com/kuzia15/SAMP-Mobile.git upstream-client
 
-      - name: Remove upstream private signing-key dependency for CI debug build
+      - name: Prepare upstream source for CI
         working-directory: upstream-client
         run: |
           python3 - <<'PY'
@@ -45,6 +45,20 @@ jobs:
               raise SystemExit("Could not safely locate signingConfigs block; stopping build.")
           s = s.replace("            signingConfig signingConfigs.release\n", "")
           p.write_text(s)
+
+          # This retired Splunk Maven endpoint fails DNS resolution in CI.
+          # PRDownloader is available through JitPack, already configured above it.
+          root = Path("build.gradle")
+          gradle = root.read_text()
+          gradle, removed = re.subn(
+              r"^\s*maven\s*\{\s*url\s*['\"]https://mint\\.splunk\\.com/gradle/['\"]\s*\}\s*\n",
+              "",
+              gradle,
+              flags=re.MULTILINE,
+          )
+          if removed != 1:
+              raise SystemExit("Could not safely remove the obsolete Splunk Maven repository.")
+          root.write_text(gradle)
           PY
 
       - name: Build debug APK (upstream test only)
