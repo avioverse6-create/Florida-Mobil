@@ -41,7 +41,17 @@ public OnGameModeInit()
     SetWeather(10);
     UsePlayerPedAnims();
 
-    AddPlayerClass(0, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A, 0, 0, 0, 0, 0, 0);
+    // Original GTA: San Andreas player skin IDs, selected through the SA-MP class screen.
+    AddPlayerClass(0, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A, 0, 0, 0, 0, 0, 0);   // CJ
+    AddPlayerClass(7, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A, 0, 0, 0, 0, 0, 0);   // Casual male
+    AddPlayerClass(14, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A, 0, 0, 0, 0, 0, 0);  // Business male
+    AddPlayerClass(15, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A, 0, 0, 0, 0, 0, 0);  // Business female
+    AddPlayerClass(18, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A, 0, 0, 0, 0, 0, 0);  // Gang member
+    AddPlayerClass(19, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A, 0, 0, 0, 0, 0, 0);  // Gang member
+    AddPlayerClass(20, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A, 0, 0, 0, 0, 0, 0);  // Gang member
+    AddPlayerClass(21, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A, 0, 0, 0, 0, 0, 0);  // Gang member
+    AddPlayerClass(23, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A, 0, 0, 0, 0, 0, 0);  // Casual female
+    AddPlayerClass(24, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A, 0, 0, 0, 0, 0, 0);  // Casual male 2
     print("[Florida] Freeroam gamemode initialized.");
     CreatePickup(1274, 1, AMMO_X, AMMO_Y, AMMO_Z, 0);\n    CreatePickup(1274, 1, MARKET_X, MARKET_Y, MARKET_Z, 0);\n    CreatePickup(1274, 1, CLOTHES_X, CLOTHES_Y, CLOTHES_Z, 0);
     print("[Florida] Weapon and medical shop: Los Santos Ammu-Nation area.");
@@ -67,6 +77,29 @@ public OnPlayerConnect(playerid)
 public OnPlayerDisconnect(playerid, reason)
 {
     gPlayerFrozen[playerid] = false;
+    return 1;
+}
+
+public OnPlayerRequestClass(playerid, classid)
+{
+    new className[48];
+    switch (classid)
+    {
+        case 0: format(className, sizeof(className), "Carl Johnson");
+        case 1: format(className, sizeof(className), "Casual male");
+        case 2: format(className, sizeof(className), "Business male");
+        case 3: format(className, sizeof(className), "Business female");
+        case 4: format(className, sizeof(className), "Grove Street style 1");
+        case 5: format(className, sizeof(className), "Grove Street style 2");
+        case 6: format(className, sizeof(className), "Grove Street style 3");
+        case 7: format(className, sizeof(className), "Grove Street style 4");
+        case 8: format(className, sizeof(className), "Casual female");
+        case 9: format(className, sizeof(className), "Casual male 2");
+        default: format(className, sizeof(className), "San Andreas character");
+    }
+    new message[80];
+    format(message, sizeof(message), "Character: %s. Choose a model, then Spawn.", className);
+    SendClientMessage(playerid, COLOR_YELLOW, message);
     return 1;
 }
 
