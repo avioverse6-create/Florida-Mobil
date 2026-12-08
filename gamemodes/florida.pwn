@@ -11,11 +11,17 @@
 #define SPAWN_Z 15.3746
 #define SPAWN_A 269.1425
 
-// Los Santos Ammu-Nation entrance area.
-#define SHOP_X 1368.75
-#define SHOP_Y -1279.75
-#define SHOP_Z 13.55
-#define SHOP_RANGE 5.0
+// Los Santos shop locations (exterior interaction points).
+#define AMMO_X 1368.75
+#define AMMO_Y -1279.75
+#define AMMO_Z 13.55
+#define MARKET_X 1833.20
+#define MARKET_Y -1842.40
+#define MARKET_Z 13.58
+#define CLOTHES_X 2244.30
+#define CLOTHES_Y -1665.50
+#define CLOTHES_Z 15.47
+#define SHOP_RANGE 6.0
 
 new bool:gPlayerFrozen[MAX_PLAYERS];
 
@@ -37,7 +43,7 @@ public OnGameModeInit()
 
     AddPlayerClass(0, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A, 0, 0, 0, 0, 0, 0);
     print("[Florida] Freeroam gamemode initialized.");
-    CreatePickup(1274, 1, SHOP_X, SHOP_Y, SHOP_Z, 0);
+    CreatePickup(1274, 1, AMMO_X, AMMO_Y, AMMO_Z, 0);\n    CreatePickup(1274, 1, MARKET_X, MARKET_Y, MARKET_Z, 0);\n    CreatePickup(1274, 1, CLOTHES_X, CLOTHES_Y, CLOTHES_Z, 0);
     print("[Florida] Weapon and medical shop: Los Santos Ammu-Nation area.");
     return 1;
 }
@@ -54,7 +60,7 @@ public OnPlayerConnect(playerid)
     ResetPlayerMoney(playerid);
     GivePlayerMoney(playerid, 2500);
     SendClientMessage(playerid, COLOR_GREEN, "Welcome to Florida Mobil Freeroam!");
-    SendClientMessage(playerid, COLOR_WHITE, "Type /help for commands. Visit the Los Santos Ammu-Nation marker area for /shop.");
+    SendClientMessage(playerid, COLOR_WHITE, "Use /shop at Ammu-Nation, /market at 24/7, or /clothes at Binco.");
     return 1;
 }
 
@@ -119,7 +125,7 @@ public OnPlayerCommandText(playerid, cmdtext[])
     {
         SendClientMessage(playerid, COLOR_YELLOW, "Florida Mobil - player commands:");
         SendClientMessage(playerid, COLOR_WHITE, "/spawn - return to Los Santos spawn");
-        SendClientMessage(playerid, COLOR_WHITE, "/shop - view nearby Ammu-Nation shop");
+        SendClientMessage(playerid, COLOR_WHITE, "/shop - Ammu-Nation weapon shop");\n        SendClientMessage(playerid, COLOR_WHITE, "/market - 24/7 food and drink shop");\n        SendClientMessage(playerid, COLOR_WHITE, "/clothes - Binco clothing shop");
         SendClientMessage(playerid, COLOR_WHITE, "/buy [pistol/shotgun/armor/medkit] - buy an item near the shop");
         SendClientMessage(playerid, COLOR_WHITE, "/money - show your current cash");
         SendClientMessage(playerid, COLOR_WHITE, "/rules - server rules");
@@ -156,58 +162,108 @@ public OnPlayerCommandText(playerid, cmdtext[])
 
     if (!strcmp(command, "/shop", true))
     {
-        if (!IsPlayerInRangeOfPoint(playerid, SHOP_RANGE, SHOP_X, SHOP_Y, SHOP_Z))
-            return SendClientMessage(playerid, COLOR_ORANGE, "Go to the Los Santos Ammu-Nation shop area first.");
+        if (!IsPlayerInRangeOfPoint(playerid, SHOP_RANGE, AMMO_X, AMMO_Y, AMMO_Z))
+            return SendClientMessage(playerid, COLOR_ORANGE, "Go to the Ammu-Nation shop in Los Santos.");
+        SendClientMessage(playerid, COLOR_YELLOW, "AMMU-NATION - WEAPONS & PROTECTION");
+        SendClientMessage(playerid, COLOR_WHITE, "/buy pistol - $500 (100 ammo)");
+        SendClientMessage(playerid, COLOR_WHITE, "/buy shotgun - $1200 (40 ammo)");
+        SendClientMessage(playerid, COLOR_WHITE, "/buy armor - $750");
+        return 1;
+    }
 
-        SendClientMessage(playerid, COLOR_YELLOW, "AMMU-NATION - SHOP CATALOG:");
-        SendClientMessage(playerid, COLOR_WHITE, "/buy pistol - $500 (weapon 22, 100 ammo)");
-        SendClientMessage(playerid, COLOR_WHITE, "/buy shotgun - $1200 (weapon 25, 40 ammo)");
-        SendClientMessage(playerid, COLOR_WHITE, "/buy armor - $750 (full armor)");
-        SendClientMessage(playerid, COLOR_WHITE, "/buy medkit - $300 (restore health)");
+    if (!strcmp(command, "/market", true))
+    {
+        if (!IsPlayerInRangeOfPoint(playerid, SHOP_RANGE, MARKET_X, MARKET_Y, MARKET_Z))
+            return SendClientMessage(playerid, COLOR_ORANGE, "Go to the 24/7 market in Idlewood.");
+        SendClientMessage(playerid, COLOR_YELLOW, "24/7 MARKET - FOOD & DRINK");
+        SendClientMessage(playerid, COLOR_WHITE, "/buy water - $25 (restore health)");
+        SendClientMessage(playerid, COLOR_WHITE, "/buy burger - $60 (restore health)");
+        return 1;
+    }
+
+    if (!strcmp(command, "/clothes", true))
+    {
+        if (!IsPlayerInRangeOfPoint(playerid, SHOP_RANGE, CLOTHES_X, CLOTHES_Y, CLOTHES_Z))
+            return SendClientMessage(playerid, COLOR_ORANGE, "Go to Binco in Los Santos to change clothes.");
+        SendClientMessage(playerid, COLOR_YELLOW, "BINCO - CLOTHING");
+        SendClientMessage(playerid, COLOR_WHITE, "/buy casual - $150 (skin 23)");
+        SendClientMessage(playerid, COLOR_WHITE, "/buy street - $250 (skin 105)");
+        SendClientMessage(playerid, COLOR_WHITE, "/buy formal - $500 (skin 7)");
         return 1;
     }
 
     if (!strcmp(command, "/buy", true))
     {
-        if (!IsPlayerInRangeOfPoint(playerid, SHOP_RANGE, SHOP_X, SHOP_Y, SHOP_Z))
-            return SendClientMessage(playerid, COLOR_ORANGE, "You must be at the Los Santos Ammu-Nation shop to buy items.");
-
         if (!GetToken(cmdtext, arg1, sizeof(arg1), index))
-            return SendClientMessage(playerid, COLOR_YELLOW, "Usage: /buy [pistol/shotgun/armor/medkit]");
+            return SendClientMessage(playerid, COLOR_YELLOW, "Use /buy [item]. Visit /shop, /market or /clothes for catalogs.");
 
-        if (!strcmp(arg1, "pistol", true))
+        // Ammu-Nation stock.
+        if (!strcmp(arg1, "pistol", true) || !strcmp(arg1, "shotgun", true) || !strcmp(arg1, "armor", true))
         {
-            if (GetPlayerMoney(playerid) < 500) return SendClientMessage(playerid, COLOR_RED, "You need $500.");
-            GivePlayerMoney(playerid, -500);
-            GivePlayerWeapon(playerid, 22, 100);
-            SendClientMessage(playerid, COLOR_GREEN, "Bought a pistol for $500.");
-            return 1;
-        }
-        if (!strcmp(arg1, "shotgun", true))
-        {
-            if (GetPlayerMoney(playerid) < 1200) return SendClientMessage(playerid, COLOR_RED, "You need $1200.");
-            GivePlayerMoney(playerid, -1200);
-            GivePlayerWeapon(playerid, 25, 40);
-            SendClientMessage(playerid, COLOR_GREEN, "Bought a shotgun for $1200.");
-            return 1;
-        }
-        if (!strcmp(arg1, "armor", true))
-        {
+            if (!IsPlayerInRangeOfPoint(playerid, SHOP_RANGE, AMMO_X, AMMO_Y, AMMO_Z))
+                return SendClientMessage(playerid, COLOR_ORANGE, "Weapons and armor can only be bought at Ammu-Nation.");
+            if (!strcmp(arg1, "pistol", true))
+            {
+                if (GetPlayerMoney(playerid) < 500) return SendClientMessage(playerid, COLOR_RED, "You need $500.");
+                GivePlayerMoney(playerid, -500);
+                GivePlayerWeapon(playerid, 22, 100);
+                return SendClientMessage(playerid, COLOR_GREEN, "Pistol purchased for $500.");
+            }
+            if (!strcmp(arg1, "shotgun", true))
+            {
+                if (GetPlayerMoney(playerid) < 1200) return SendClientMessage(playerid, COLOR_RED, "You need $1200.");
+                GivePlayerMoney(playerid, -1200);
+                GivePlayerWeapon(playerid, 25, 40);
+                return SendClientMessage(playerid, COLOR_GREEN, "Shotgun purchased for $1200.");
+            }
             if (GetPlayerMoney(playerid) < 750) return SendClientMessage(playerid, COLOR_RED, "You need $750.");
             GivePlayerMoney(playerid, -750);
             SetPlayerArmour(playerid, 100.0);
-            SendClientMessage(playerid, COLOR_GREEN, "Bought full body armor for $750.");
-            return 1;
+            return SendClientMessage(playerid, COLOR_GREEN, "Body armor purchased for $750.");
         }
+
+        // 24/7 food and drink.
+        if (!strcmp(arg1, "water", true) || !strcmp(arg1, "burger", true))
+        {
+            if (!IsPlayerInRangeOfPoint(playerid, SHOP_RANGE, MARKET_X, MARKET_Y, MARKET_Z))
+                return SendClientMessage(playerid, COLOR_ORANGE, "Food and drinks can only be bought at a 24/7 market.");
+            new cost = 25;
+            new Float:heal = 10.0;
+            if (!strcmp(arg1, "burger", true)) { cost = 60; heal = 25.0; }
+            if (GetPlayerMoney(playerid) < cost) return SendClientMessage(playerid, COLOR_RED, "Not enough money.");
+            GivePlayerMoney(playerid, -cost);
+            new Float:health;
+            GetPlayerHealth(playerid, health);
+            health += heal;
+            if (health > 100.0) health = 100.0;
+            SetPlayerHealth(playerid, health);
+            return SendClientMessage(playerid, COLOR_GREEN, "Purchase complete. Enjoy!");
+        }
+
+        // Clothing store: skin changes are immediate; ownership persistence will be added with player saves.
+        if (!strcmp(arg1, "casual", true) || !strcmp(arg1, "street", true) || !strcmp(arg1, "formal", true))
+        {
+            if (!IsPlayerInRangeOfPoint(playerid, SHOP_RANGE, CLOTHES_X, CLOTHES_Y, CLOTHES_Z))
+                return SendClientMessage(playerid, COLOR_ORANGE, "Clothes can only be bought at Binco.");
+            new price = 150, skin = 23;
+            if (!strcmp(arg1, "street", true)) { price = 250; skin = 105; }
+            if (!strcmp(arg1, "formal", true)) { price = 500; skin = 7; }
+            if (GetPlayerMoney(playerid) < price) return SendClientMessage(playerid, COLOR_RED, "Not enough money.");
+            GivePlayerMoney(playerid, -price);
+            SetPlayerSkin(playerid, skin);
+            return SendClientMessage(playerid, COLOR_GREEN, "New outfit purchased.");
+        }
+
         if (!strcmp(arg1, "medkit", true))
         {
+            if (!IsPlayerInRangeOfPoint(playerid, SHOP_RANGE, AMMO_X, AMMO_Y, AMMO_Z))
+                return SendClientMessage(playerid, COLOR_ORANGE, "Medkits are sold at Ammu-Nation.");
             if (GetPlayerMoney(playerid) < 300) return SendClientMessage(playerid, COLOR_RED, "You need $300.");
             GivePlayerMoney(playerid, -300);
             SetPlayerHealth(playerid, 100.0);
-            SendClientMessage(playerid, COLOR_GREEN, "Used a medkit for $300. Health restored.");
-            return 1;
+            return SendClientMessage(playerid, COLOR_GREEN, "Medkit used. Health restored.");
         }
-        return SendClientMessage(playerid, COLOR_RED, "Unknown item. Use /shop to see the catalog.");
+        return SendClientMessage(playerid, COLOR_RED, "Unknown item. Check the nearest shop catalog.");
     }
 
     if (!strcmp(command, "/adminhelp", true))
