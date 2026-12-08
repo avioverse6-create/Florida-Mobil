@@ -37,6 +37,7 @@ public OnGameModeInit()
 
     AddPlayerClass(0, SPAWN_X, SPAWN_Y, SPAWN_Z, SPAWN_A, 0, 0, 0, 0, 0, 0);
     print("[Florida] Freeroam gamemode initialized.");
+    CreatePickup(1274, 1, SHOP_X, SHOP_Y, SHOP_Z, 0);
     print("[Florida] Weapon and medical shop: Los Santos Ammu-Nation area.");
     return 1;
 }
@@ -50,6 +51,8 @@ public OnGameModeExit()
 public OnPlayerConnect(playerid)
 {
     gPlayerFrozen[playerid] = false;
+    ResetPlayerMoney(playerid);
+    GivePlayerMoney(playerid, 2500);
     SendClientMessage(playerid, COLOR_GREEN, "Welcome to Florida Mobil Freeroam!");
     SendClientMessage(playerid, COLOR_WHITE, "Type /help for commands. Visit the Los Santos Ammu-Nation marker area for /shop.");
     return 1;
@@ -118,6 +121,7 @@ public OnPlayerCommandText(playerid, cmdtext[])
         SendClientMessage(playerid, COLOR_WHITE, "/spawn - return to Los Santos spawn");
         SendClientMessage(playerid, COLOR_WHITE, "/shop - view nearby Ammu-Nation shop");
         SendClientMessage(playerid, COLOR_WHITE, "/buy [pistol/shotgun/armor/medkit] - buy an item near the shop");
+        SendClientMessage(playerid, COLOR_WHITE, "/money - show your current cash");
         SendClientMessage(playerid, COLOR_WHITE, "/rules - server rules");
         SendClientMessage(playerid, COLOR_WHITE, "Admins: /adminhelp (RCON login required)");
         return 1;
@@ -129,6 +133,15 @@ public OnPlayerCommandText(playerid, cmdtext[])
         SetPlayerFacingAngle(playerid, SPAWN_A);
         SetCameraBehindPlayer(playerid);
         SendClientMessage(playerid, COLOR_GREEN, "Returned to Los Santos spawn.");
+        return 1;
+    }
+
+    if (!strcmp(command, "/money", true))
+    {
+        new cash = GetPlayerMoney(playerid);
+        new message[64];
+        format(message, sizeof(message), "Cash: $%d", cash);
+        SendClientMessage(playerid, COLOR_GREEN, message);
         return 1;
     }
 
@@ -148,7 +161,7 @@ public OnPlayerCommandText(playerid, cmdtext[])
 
         SendClientMessage(playerid, COLOR_YELLOW, "AMMU-NATION - SHOP CATALOG:");
         SendClientMessage(playerid, COLOR_WHITE, "/buy pistol - $500 (weapon 22, 100 ammo)");
-        SendClientMessage(playerid, COLOR_WHITE, "/buy shotgun - $1200 (weapon  shotgun, 40 ammo)");
+        SendClientMessage(playerid, COLOR_WHITE, "/buy shotgun - $1200 (weapon 25, 40 ammo)");
         SendClientMessage(playerid, COLOR_WHITE, "/buy armor - $750 (full armor)");
         SendClientMessage(playerid, COLOR_WHITE, "/buy medkit - $300 (restore health)");
         return 1;
