@@ -45,6 +45,12 @@ jobs:
           if n != 1:
               raise SystemExit("Could not safely locate signingConfigs block; stopping build.")
           s = s.replace("            signingConfig signingConfigs.release\n", "")
+
+          old = "com.github.amitshekhariitbhu:PRDownloader:1.0.1"
+          new = "com.github.amitshekhariitbhu:PRDownloader:1.0.2"
+          if s.count(old) != 1:
+              raise SystemExit("Expected exactly one PRDownloader 1.0.1 dependency.")
+          s = s.replace(old, new)
           p.write_text(s)
 
           # Remove the retired Splunk Maven endpoint by its unique hostname.
