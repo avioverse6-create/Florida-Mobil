@@ -1,0 +1,57 @@
+name: Build Android SA-MP client test APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-client:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK and CMake
+        run: |
+          sdkmanager "ndk;26.2.11394342" "cmake;3.22.1"
+
+      - name: Fetch upstream Android SA-MP source
+        run: |
+          git clone --depth 1 --branch GTA-2.10 https://github.com/kuzia15/SAMP-Mobile.git upstream-client
+
+      - name: Remove upstream private signing-key dependency for CI debug build
+        working-directory: upstream-client
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("app/build.gradle")
+          s = p.read_text()
+          s, n = re.subn(r"(?s)    signingConfigs \{.*?\n    \}\n", "", s, count=1)
+          if n != 1:
+              raise SystemExit("Could not safely locate signingConfigs block; stopping build.")
+          s = s.replace("            signingConfig signingConfigs.release\n", "")
+          p.write_text(s)
+          PY
+
+      - name: Build debug APK (upstream test only)
+        working-directory: upstream-client
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: samp-mobile-gta-2.10-debug-test
+          path: upstream-client/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
